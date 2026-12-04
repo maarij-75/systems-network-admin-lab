@@ -9,10 +9,32 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive Terraform
+
       - name: Terraform Init
         run: terraform -chdir=Terraform init
+
       - name: Terraform Validate
         run: terraform -chdir=Terraform validate
+
+      - name: Build Docker Image
+        run: docker build -f Docker/Dockerfile -t systems-network-admin-lab .
+
+      - name: Run Docker Container
+        run: docker run -d --name test-container -p 8080:80 systems-network-admin-lab
+
+      - name: Test Web Application
+        run: curl --fail http://localhost:8080
+
+      - name: Stop Docker Container
+        if: always()
+        run: docker stop test-container || true
