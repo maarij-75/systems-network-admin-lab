@@ -32,8 +32,17 @@ jobs:
       - name: Run Docker Container
         run: docker run -d --name test-container -p 8080:80 systems-network-admin-lab
 
-      - name: Test Web Application
-        run: curl --fail http://localhost:8080
+      -       - name: Test Web Application
+        run: |
+          for i in {1..10}; do
+            if curl --fail http://localhost:8080; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Web application failed to start"
+          docker logs test-container
+          exit 1
 
       - name: Stop Docker Container
         if: always()
